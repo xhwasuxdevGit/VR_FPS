@@ -58,10 +58,10 @@
 
 | 항목 | 파일 | 비고 |
 | --- | --- | --- |
-| 권총 | `Gun_Rifle` | 권총과 리볼버 모델이 구분되지 않아 라이플 모델 사용. 무기 이름과 발사 규칙은 그대로. 축소 필요 |
-| 그립건 | `Gun_Revolver` | |
-| 일반 드론 | `Enemy_EyeDrone` | |
-| 충전용 적 | `Enemy_QuadShell` | `QuadShell_Legs` 비활성화 |
+| 권총 | `Gun_Rifle` | 권총과 리볼버 모델이 구분되지 않아 라이플 모델 사용. 무기 이름과 발사 규칙은 그대로. Scale 0.5 |
+| 그립건 | `Gun_Revolver` | Scale 0.6 |
+| 일반 드론 | `Enemy_EyeDrone` | Scale 1 |
+| 충전용 적 | `Enemy_QuadShell` | `QuadShell_Legs` 비활성화. Scale 1 |
 | 구조물 | `Platform_Metal`, `Platform_Window_Wide`, `WallWindow_Straight`, `WallAstra_Corner_Square_Inner`, `Prop_Light_Wide`, `Prop_Crate` | 바닥, 천장, 벽, 벽 모서리, 조명, 상자 |
 | 스카이박스 | `UnearthlyRed` | 머티리얼과 `UnearthlyRed4k.hdr`이 함께 있어야 함 |
 | 이펙트 | `Explosion`, `Flash`, `Black smoke` 폴더의 이미지 | 드론 파괴와 던지기 폭발은 `Explosion`, 방어는 `Flash`, 폭발 뒤 연기는 `Black smoke`. 크기와 시간은 VR-15에서 조정 |
