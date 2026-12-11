@@ -72,7 +72,7 @@ Directional Light
 | 폴더 | 스크립트 | 책임 | 이슈 |
 | --- | --- | --- | --- |
 | Player | `HandGun` | 트리거 입력, 연사 간격 확인, 총알 생성, 발사 진동 | VR-02 |
-| | `HandGunData` | 권총 수치 보관 (ScriptableObject) | VR-02 |
+| | `WeaponDataSO` | 총알을 쏘는 무기의 수치 보관 (ScriptableObject). 권총은 `HandGunData` 파일을 사용 | VR-02 |
 | | `Shield` | 펼치기, 게이지, 방어 진동 | VR-05 |
 | | `PlayerHealth` | 체력 감소, 피격 진동 | VR-06 |
 | | `WeaponSwitcher` | 무기 전환 | VR-10 |
@@ -96,7 +96,7 @@ Directional Light
                         ➔ 오른손 진동
 ```
 
-`Bullet`은 `HandGunData`를 모릅니다. 수치는 `HandGun`이 읽어 넘겨줍니다.
+`Bullet`은 `WeaponDataSO`를 모릅니다. 수치는 `HandGun`이 읽어 넘겨줍니다.
 
 ## 5. 참조 방향
 
@@ -168,6 +168,7 @@ UI ➔ PlayerHealth, Shield, BulletTime, GameManager
 
 - **드론은 풀링하지 않습니다.** 총알보다 생성이 드물고, 재사용할 때 초기화할 것이 많습니다. 웨이브를 시작할 때는 한꺼번에 만들지 않고 시간차를 둡니다.
 - **수치 파일은 기능별로 하나씩** 만듭니다. 변하지 않는 설정값만 두고, 현재 체력이나 남은 게이지는 컴포넌트가 가집니다.
+- 수치 파일의 클래스 이름은 끝에 `SO`를 붙입니다. 예: `WeaponDataSO`
 
 ## 9. 입력
 
