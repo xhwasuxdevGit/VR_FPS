@@ -79,8 +79,8 @@ Directional Light
 | | `WeaponDataSO` | 총알을 쏘는 무기의 수치 보관 (ScriptableObject). 권총은 `HandGunData` 파일을 사용 | VR-02 |
 | | `Shield` | 펼치기(외형과 판정 켜고 끄기), 게이지, 방어 진동 | VR-05 |
 | | `ShieldDataSO` | 방패 수치 보관: 게이지 최대량, 소모 속도, 방어 진동 | VR-05 |
-| | `PlayerHealth` | 체력 감소, 피격 진동 | VR-06 |
-| | `PlayerHealthDataSO` | 체력 수치 보관: 최대 체력, 피격 진동 | VR-06 |
+| | `PlayerHP` | 체력 감소, 피격 진동 | VR-06 |
+| | `PlayerHPDataSO` | 체력 수치 보관: 최대 체력, 피격 진동 | VR-06 |
 | | `WeaponSwitcher` | 무기 전환 | VR-10 |
 | | `GripGun` | 잡기, 방패 충전 | VR-10 |
 | Projectiles | `Bullet` | 이동, 유지 시간 뒤 제거, 드론에 명중 | VR-02, 03 |
@@ -125,14 +125,14 @@ Directional Light
 참조는 한 방향으로만 합니다. 서로 참조하면 하나를 고칠 때 다른 쪽도 깨집니다.
 
 ```
-HandGun ➔ Bullet ➔ Drone ➔ EnemyProjectile ➔ Shield, PlayerHealth
+HandGun ➔ Bullet ➔ Drone ➔ EnemyProjectile ➔ Shield, PlayerHP
 HandGun ➔ Shield (펼쳐져 있는지 확인)
 WeaponSwitcher ➔ HandGun, GripGun
 GripGun ➔ GripDrone, Shield
-GameManager ➔ WaveManager, PlayerHealth
+GameManager ➔ WaveManager, PlayerHP
 WaveManager ➔ Drone, GripDrone
 Shield, GripGun, BulletTime, InputModeSwitcher ➔ GameManager (상태 변경 이벤트 구독)
-UI ➔ PlayerHealth, Shield, BulletTime, GameManager
+UI ➔ PlayerHP, Shield, BulletTime, GameManager
 ```
 
 - **명중은 공격하는 쪽이 알립니다.** 드론은 "맞았다"만 처리하므로, 던지기(VR-28)가 추가되어도 같은 메서드를 씁니다.
@@ -145,8 +145,8 @@ UI ➔ PlayerHealth, Shield, BulletTime, GameManager
 
 | 일어난 일 | 알리는 쪽 | 받는 쪽 ➔ 하는 일 | 이슈 |
 | --- | --- | --- | --- |
-| 체력 변경 | `PlayerHealth` | 비네트 ➔ 짙어짐 | VR-06 |
-| 체력 0 | `PlayerHealth` | `GameManager` ➔ 패배 | VR-06 |
+| 체력 변경 | `PlayerHP` | 비네트 ➔ 짙어짐 | VR-06 |
+| 체력 0 | `PlayerHP` | `GameManager` ➔ 패배 | VR-06 |
 | 드론 파괴 | `Drone` | `WaveManager` ➔ 남은 적 확인 | VR-07 |
 | 모든 웨이브 완료 | `WaveManager` | `GameManager` ➔ 승리 | VR-07 |
 | 발사 예고 시작 | `Drone` | 경고 UI ➔ 깜빡임 | VR-11 |
