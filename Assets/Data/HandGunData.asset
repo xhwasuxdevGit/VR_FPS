@@ -15,5 +15,5 @@ MonoBehaviour:
   _fireInterval: 0.2
   _bulletSpeed: 20
   _bulletLifeTime: 3
-  _hapticAmplitude: 0.3
+  _hapticAmplitude: 0.2
   _hapticDuration: 0.05

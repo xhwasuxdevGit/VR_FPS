@@ -50,6 +50,7 @@ XR Origin (VR)
    └─ PlayerBody                 (VR-04) 피격 캡슐
       └─ Shield                  (VR-05) Shield 스크립트, 몸 전체를 감싸는 구 판정
 Game                             (VR-06부터) 게임 진행, 웨이브, 불렛타임
+Volumes                          (VR-06) 체력 비네트(HealthVolume), 피격 효과(HitVolume)
 Waypoints                        (VR-03)
 Panels                           (VR-13)
 Environment                      (VR-14) 바닥, 구조물

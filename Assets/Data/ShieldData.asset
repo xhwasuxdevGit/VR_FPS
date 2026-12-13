@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ShieldDataSO
   _maxGauage: 100
   _consumePerSecond: 12.5
-  _blockHapticAmplitude: 0.66
-  _blockHapticDuration: 0.25
+  _blockHapticAmplitude: 0.5
+  _blockHapticDuration: 0.2

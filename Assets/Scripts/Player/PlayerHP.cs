@@ -1,0 +1,36 @@
+using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Inputs.Haptics;
+
+public class PlayerHP : MonoBehaviour
+{
+    [SerializeField] private PlayerHPDataSO _hpData;
+    [SerializeField] private HapticImpulsePlayer _leftControllerImpulsePlayer;
+    [SerializeField] private HapticImpulsePlayer _rightControllerImpulsePlayer;
+
+    public int CurrentHP { get; private set; }
+
+    private void Awake()
+    {
+        Initialize();
+    }
+
+    private void Initialize()
+    {
+        CurrentHP = _hpData.MaxHP;
+    }
+
+    public void TakeDamage()
+    {
+        if (CurrentHP <= 0) return;
+        
+        CurrentHP--;
+        ApplyDamageHaptic();
+        Debug.Log($"[PlayerHP] 대미지 입음, 남은체력: {CurrentHP}");
+    }
+
+    private void ApplyDamageHaptic()
+    {
+        _leftControllerImpulsePlayer.SendHapticImpulse(_hpData.DamageHapticAmplitude,  _hpData.DamageHapticDuration);
+        _rightControllerImpulsePlayer.SendHapticImpulse(_hpData.DamageHapticAmplitude,  _hpData.DamageHapticDuration);
+    }
+}

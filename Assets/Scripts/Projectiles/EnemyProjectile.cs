@@ -27,6 +27,10 @@ public class EnemyProjectile : MonoBehaviour
         {
             shield.Block();
         }
+        else if (target.TryGetComponent(out PlayerHP playerHP))
+        {
+            playerHP.TakeDamage();
+        }
     }
 
     public void Launch(float speed, float lifetime)
