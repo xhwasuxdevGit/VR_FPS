@@ -9,6 +9,7 @@ public class HandGun : MonoBehaviour
     [SerializeField] private Transform _muzzle;
     [SerializeField] private WeaponDataSO _handGunData;
     [SerializeField] private HapticImpulsePlayer _rightControllerImpulsePlayer;
+    [SerializeField] private Shield _shield;
     
     private float _nextFireTime;
 
@@ -47,7 +48,9 @@ public class HandGun : MonoBehaviour
     
     private bool CanFire()
     {
-       return Time.time >= _nextFireTime;
+        if (_shield.IsOpen) return false;
+        
+        return Time.time >= _nextFireTime;
     }
 
     private void Fire()

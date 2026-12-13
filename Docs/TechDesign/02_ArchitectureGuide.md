@@ -57,7 +57,7 @@ Directional Light
 ```
 
 - `BulletTimeDisplay`는 무기를 바꿔도 유지되도록 `Weapon` 밖에 둡니다.
-- `PlayerBody`는 고개를 숙여도 기울지 않도록 카메라의 자식으로 두지 않고 위치만 따라가게 합니다.
+- `PlayerBody`는 고개를 숙여도 기울지 않도록 카메라의 자식으로 두지 않고 위치만 따라가게 합니다. `Position Constraint`(Source: Main Camera)를 쓰고, 캡슐은 콜라이더의 Center로 내립니다.
 - 방패 판정은 왼손 위치와 관계없이 몸 전체를 막도록 `PlayerBody` 아래의 `Shield`에 둡니다. 탄환이 닿은 콜라이더에서 `Shield` 스크립트를 바로 찾을 수 있도록 스크립트와 콜라이더를 같은 오브젝트에 둡니다. 왼손의 `ShieldVisual`은 Inspector로 연결해 켜고 끕니다.
 - 방패를 접을 때는 `Shield` 오브젝트가 아니라 콜라이더만 끕니다. 오브젝트를 끄면 스크립트도 멈춰 입력과 게이지 처리가 끊깁니다.
 - 씬의 `Enemy_EyeDrone`, `Enemy_QuadShell`은 크기 확인용입니다. VR-03과 VR-09에서 프리팹으로 만든 뒤 씬에서 제거합니다.
@@ -83,7 +83,7 @@ Directional Light
 | | `WeaponSwitcher` | 무기 전환 | VR-10 |
 | | `GripGun` | 잡기, 방패 충전 | VR-10 |
 | Projectiles | `Bullet` | 이동, 유지 시간 뒤 제거, 드론에 명중 | VR-02, 03 |
-| | `EnemyProjectile` | 이동, 방패나 플레이어에 명중. 일반 탄환과 대형 투사체가 함께 사용 | VR-04, 09 |
+| | `EnemyProjectile` | 이동, 방패나 플레이어에 명중. 일반 탄환과 대형 투사체가 함께 사용. 일반 드론의 탄환 프리팹은 `DroneProjectile` | VR-04, 09 |
 | Enemy | `Drone` | 이동, 발사 예고, 발사, 파괴 | VR-03, 04 |
 | | `DroneDataSO` | 일반 드론 수치 보관: 이동 속도, 예고 시간, 발사 간격, 탄환 속도 · 유지 시간 | VR-03, 04 |
 | | `GripDrone` | 이동, 공격 충전, 잡힌 상태 | VR-09, 10 |
@@ -111,8 +111,8 @@ Directional Light
 ```
 이동 ➔ 발사 간격이 지났나?
          ├─ 아니요 ➔ 이동 계속
-         └─ 예 ➔ 그 자리에서 멈추고 예고 (빛남, 예고 시작 이벤트)
-                ➔ 예고 시간이 지나면 EnemyProjectile 생성 (속도, 유지 시간, 피격 캡슐 쪽 방향 전달)
+         └─ 예 ➔ 그 자리에서 멈추고 예고 (눈 앞의 발광 구 켜기. 예고 시작 이벤트는 VR-11)
+                ➔ 예고 시간이 지나면 FirePoint를 피격 캡슐 중심으로 돌려 EnemyProjectile 생성 (속도, 유지 시간 전달)
                 ➔ 원래 향하던 웨이포인트로 이동
 ```
 
@@ -148,7 +148,7 @@ UI ➔ PlayerHealth, Shield, BulletTime, GameManager
 | 체력 0 | `PlayerHealth` | `GameManager` ➔ 패배 | VR-06 |
 | 드론 파괴 | `Drone` | `WaveManager` ➔ 남은 적 확인 | VR-07 |
 | 모든 웨이브 완료 | `WaveManager` | `GameManager` ➔ 승리 | VR-07 |
-| 발사 예고 시작 | `Drone` | 경고 UI ➔ 깜빡임 | VR-04, 11 |
+| 발사 예고 시작 | `Drone` | 경고 UI ➔ 깜빡임 | VR-11 |
 | 방패 게이지 변경 | `Shield` | 왼손 게이지 ➔ 갱신 | VR-05, 12 |
 | 불렛타임 상태 변경 | `BulletTime` | 오른손 표시 ➔ 갱신 | VR-08, 12 |
 | 게임 상태 변경 | `GameManager` | 패널 ➔ 표시 전환, `InputModeSwitcher` ➔ 입력 전환 | VR-13 |
@@ -156,6 +156,7 @@ UI ➔ PlayerHealth, Shield, BulletTime, GameManager
 
 - **플레이 종료 시 정리는 각 장비가 스스로 합니다.** 정리할 것이 늘어도 `GameManager`를 고치지 않습니다. 받는 순서에 의존하는 처리는 넣지 않습니다.
 - `OnEnable`에서 구독하고 `OnDisable`에서 해제합니다.
+- 방패 게이지 변경은 남은 비율(0~1)을 알립니다. 표시 쪽은 처음 켜질 때 `Shield.GaugeRatio`로 현재 값을 읽고, 이후에는 이벤트로 받습니다 (VR-05).
 - 듣는 쪽이 생길 때 이벤트를 만듭니다. VR-02의 권총에는 이벤트가 없습니다.
 
 미결정: 실행 중에 생성된 드론의 예고 이벤트를 경고 UI가 구독하는 방법 (VR-27)
