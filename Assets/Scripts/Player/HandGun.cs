@@ -47,7 +47,7 @@ public class HandGun : MonoBehaviour
     
     private bool CanFire()
     {
-       return Time.time > _nextFireTime;
+       return Time.time >= _nextFireTime;
     }
 
     private void Fire()

@@ -14,7 +14,7 @@ TagManager:
   - PlayerBullet
   - Enemy
   - PlayerBody
-  - 
+  - EnemyProjectile
   - 
   - 
   - 

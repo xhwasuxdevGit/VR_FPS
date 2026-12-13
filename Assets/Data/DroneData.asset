@@ -13,3 +13,7 @@ MonoBehaviour:
   m_Name: DroneData
   m_EditorClassIdentifier: Assembly-CSharp::DroneDataSO
   _moveSpeed: 2
+  _warningDuration: 1
+  _fireInterval: 3
+  _projectileSpeed: 5
+  _projectileLifeTime: 3
