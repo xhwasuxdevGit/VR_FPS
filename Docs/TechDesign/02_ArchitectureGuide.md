@@ -1,7 +1,7 @@
 # 구현 설계 가이드
 
 - 작성일: 2026-12-11
-- 상태: 큰 구조와 M1(권총) 확정. M2 이후의 이름과 세부 구조는 각 세부기획 이슈(VR-25, 26, 27)에서 보탭니다.
+- 상태: 큰 구조, M1(권총), M2(일반 드론 · 방패 · 체력, 2026-12-13) 확정. M3 이후의 이름과 세부 구조는 각 세부기획 이슈(VR-26, 27)에서 보탭니다.
 - 이 문서는 **어떤 구조로 만드는지**와 그 이유를 정리합니다. 무엇을 만드는지는 `01_FunctionalSpec.md`, 규칙과 수치는 `GameDesign/`의 기획서를 봅니다.
 - 판단 기준: **나중에 이것을 바꾸면 몇 군데를 고쳐야 하는가?** 적을수록 좋습니다.
 
@@ -37,7 +37,7 @@ XR Interaction Manager
 XR Origin (VR)
 └─ Camera Offset
    ├─ Left Controller
-   │  └─ Shield                  (VR-05, 게이지는 VR-12)
+   │  └─ ShieldVisual            (VR-05) 외형만. Prefabs/Shield 사용, 게이지는 VR-12
    ├─ Right Controller
    │  ├─ Weapon
    │  │  ├─ HandGun
@@ -48,6 +48,7 @@ XR Origin (VR)
    ├─ Main Camera
    │  └─ WarningCanvas           (VR-11)
    └─ PlayerBody                 (VR-04) 피격 캡슐
+      └─ Shield                  (VR-05) Shield 스크립트, 몸 전체를 감싸는 구 판정
 Game                             (VR-06부터) 게임 진행, 웨이브, 불렛타임
 Waypoints                        (VR-03)
 Panels                           (VR-13)
@@ -57,6 +58,8 @@ Directional Light
 
 - `BulletTimeDisplay`는 무기를 바꿔도 유지되도록 `Weapon` 밖에 둡니다.
 - `PlayerBody`는 고개를 숙여도 기울지 않도록 카메라의 자식으로 두지 않고 위치만 따라가게 합니다.
+- 방패 판정은 왼손 위치와 관계없이 몸 전체를 막도록 `PlayerBody` 아래의 `Shield`에 둡니다. 탄환이 닿은 콜라이더에서 `Shield` 스크립트를 바로 찾을 수 있도록 스크립트와 콜라이더를 같은 오브젝트에 둡니다. 왼손의 `ShieldVisual`은 Inspector로 연결해 켜고 끕니다.
+- 방패를 접을 때는 `Shield` 오브젝트가 아니라 콜라이더만 끕니다. 오브젝트를 끄면 스크립트도 멈춰 입력과 게이지 처리가 끊깁니다.
 - 씬의 `Enemy_EyeDrone`, `Enemy_QuadShell`은 크기 확인용입니다. VR-03과 VR-09에서 프리팹으로 만든 뒤 씬에서 제거합니다.
 
 ## 3. 프리팹
@@ -73,13 +76,16 @@ Directional Light
 | --- | --- | --- | --- |
 | Player | `HandGun` | 트리거 입력, 연사 간격 확인, 총알 생성, 발사 진동 | VR-02 |
 | | `WeaponDataSO` | 총알을 쏘는 무기의 수치 보관 (ScriptableObject). 권총은 `HandGunData` 파일을 사용 | VR-02 |
-| | `Shield` | 펼치기, 게이지, 방어 진동 | VR-05 |
+| | `Shield` | 펼치기(외형과 판정 켜고 끄기), 게이지, 방어 진동 | VR-05 |
+| | `ShieldDataSO` | 방패 수치 보관: 게이지 최대량, 소모 속도, 방어 진동 | VR-05 |
 | | `PlayerHealth` | 체력 감소, 피격 진동 | VR-06 |
+| | `PlayerHealthDataSO` | 체력 수치 보관: 최대 체력, 피격 진동 | VR-06 |
 | | `WeaponSwitcher` | 무기 전환 | VR-10 |
 | | `GripGun` | 잡기, 방패 충전 | VR-10 |
 | Projectiles | `Bullet` | 이동, 유지 시간 뒤 제거, 드론에 명중 | VR-02, 03 |
 | | `EnemyProjectile` | 이동, 방패나 플레이어에 명중. 일반 탄환과 대형 투사체가 함께 사용 | VR-04, 09 |
 | Enemies | `Drone` | 이동, 발사 예고, 발사, 파괴 | VR-03, 04 |
+| | `DroneDataSO` | 일반 드론 수치 보관: 이동 속도, 예고 시간, 발사 간격, 탄환 속도 · 유지 시간 | VR-03, 04 |
 | | `GripDrone` | 이동, 공격 충전, 잡힌 상태 | VR-09, 10 |
 | Game | `GameManager` | 시작, 승리, 패배 상태 관리 | VR-06, 13 |
 | | `WaveManager` | 적 생성, 웨이브 진행 | VR-07 |
@@ -98,12 +104,28 @@ Directional Light
 
 `Bullet`은 `WeaponDataSO`를 모릅니다. 수치는 `HandGun`이 읽어 넘겨줍니다.
 
+방패를 펼친 동안에는 `HandGun`이 발사 조건을 확인할 때 `Shield`가 펼쳐져 있는지 함께 읽고, 펼쳐져 있으면 무시합니다 (VR-05).
+
+**일반 드론의 흐름 (VR-03, 04)**
+
+```
+이동 ➔ 발사 간격이 지났나?
+         ├─ 아니요 ➔ 이동 계속
+         └─ 예 ➔ 그 자리에서 멈추고 예고 (빛남, 예고 시작 이벤트)
+                ➔ 예고 시간이 지나면 EnemyProjectile 생성 (속도, 유지 시간, 피격 캡슐 쪽 방향 전달)
+                ➔ 원래 향하던 웨이포인트로 이동
+```
+
+- `EnemyProjectile`은 `DroneDataSO`를 모릅니다. 수치는 `Drone`이 읽어 넘겨줍니다.
+- VR-07 전까지는 드론 프리팹을 씬에 직접 놓고 `Waypoints`와 `PlayerBody`를 Inspector로 연결합니다. VR-07부터는 `WaveManager`가 생성하면서 넘겨줍니다.
+
 ## 5. 참조 방향
 
 참조는 한 방향으로만 합니다. 서로 참조하면 하나를 고칠 때 다른 쪽도 깨집니다.
 
 ```
 HandGun ➔ Bullet ➔ Drone ➔ EnemyProjectile ➔ Shield, PlayerHealth
+HandGun ➔ Shield (펼쳐져 있는지 확인)
 WeaponSwitcher ➔ HandGun, GripGun
 GripGun ➔ GripDrone, Shield
 GameManager ➔ WaveManager, PlayerHealth
@@ -212,7 +234,7 @@ GameInput (연결) ➔ HandGun, GripGun, Shield, BulletTime, WeaponSwitcher (반
 
 | 대상 | 시계 |
 | --- | --- |
-| 이동, 연사 간격, 총알 유지 시간, 발사 예고 | `Time.time`, `Time.deltaTime` (불렛타임에 함께 느려짐) |
+| 이동, 연사 간격, 총알 유지 시간, 발사 예고, 드론 발사 간격, 방패 게이지 소모 | `Time.time`, `Time.deltaTime` (불렛타임에 함께 느려짐) |
 | 불렛타임 지속 시간, 쿨타임 | `Time.unscaledDeltaTime` |
 
 - `Time.timeScale`은 `BulletTime`만 바꿉니다.

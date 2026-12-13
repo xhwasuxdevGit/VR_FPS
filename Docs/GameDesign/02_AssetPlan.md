@@ -31,7 +31,7 @@
 | --- | --- | --- | --- |
 | 모델 | 권총, 그립건 | Sci-Fi Essentials Kit | 2 |
 | | 일반 드론, 충전용 적 | Sci-Fi Essentials Kit | 2 |
-| | 방패 | 기본 도형 + 반투명 머티리얼 | 1 |
+| | 방패 | `WallWindow_Straight` 틀 + 기본 도형과 파란 반투명 발광 머티리얼 | 1 |
 | | 총알, 적 탄환, 대형 투사체 | 기본 도형 + 발광 머티리얼 | 3 |
 | | 구조물 | Modular Sci-Fi Megakit, Sci-Fi Essentials Kit 소품 | 6 |
 | 배경 | 스카이박스 | Skybox Series Free | 1 |
@@ -62,6 +62,7 @@
 | 그립건 | `Gun_Revolver` | Scale 0.6 |
 | 일반 드론 | `Enemy_EyeDrone` | Scale 1 |
 | 충전용 적 | `Enemy_QuadShell` | `QuadShell_Legs` 비활성화. Scale 1 |
+| 방패 | `WallWindow_Straight` | 구조물 조각을 다시 씀. Scale 0.1 |
 | 구조물 | `Platform_Metal`, `Platform_Window_Wide`, `WallWindow_Straight`, `WallAstra_Corner_Square_Inner`, `Prop_Light_Wide`, `Prop_Crate` | 바닥, 천장, 벽, 벽 모서리, 조명, 상자 |
 | 스카이박스 | `UnearthlyRed` | 머티리얼과 `UnearthlyRed4k.hdr`이 함께 있어야 함 |
 | 이펙트 | `Explosion`, `Flash`, `Black smoke` 폴더의 이미지 | 드론 파괴와 던지기 폭발은 `Explosion`, 방어는 `Flash`, 폭발 뒤 연기는 `Black smoke`. 크기와 시간은 VR-15에서 조정 |
