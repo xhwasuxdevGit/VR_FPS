@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 2041178965693952363}
   - component: {fileID: 1742488290115840561}
   - component: {fileID: 2391587726126076609}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Bullet
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -54,8 +54,8 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 0.025
-  m_Height: 0.3
+  m_Radius: 0.02
+  m_Height: 0.24
   m_Direction: 2
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!54 &1742488290115840561
@@ -108,7 +108,7 @@ GameObject:
   - component: {fileID: 5925134970734560968}
   - component: {fileID: 2251994509166382936}
   - component: {fileID: 1347402528296975725}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Model
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -125,7 +125,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.03, y: 0.15, z: 0.03}
+  m_LocalScale: {x: 0.03, y: 0.12, z: 0.03}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 4469961847312168110}

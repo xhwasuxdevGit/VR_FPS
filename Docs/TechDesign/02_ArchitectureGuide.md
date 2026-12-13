@@ -12,7 +12,7 @@ Assets/
 ├─ Scenes/        Main (단일 씬)
 ├─ Scripts/
 │  ├─ Player/       권총, 그립건, 방패, 체력
-│  ├─ Enemies/      일반 드론, 충전용 적
+│  ├─ Enemy/        일반 드론, 충전용 적
 │  ├─ Projectiles/  총알, 적 탄환, 대형 투사체
 │  ├─ Game/         게임 진행, 웨이브, 불렛타임
 │  └─ UI/           경고, 게이지, 패널
@@ -84,7 +84,7 @@ Directional Light
 | | `GripGun` | 잡기, 방패 충전 | VR-10 |
 | Projectiles | `Bullet` | 이동, 유지 시간 뒤 제거, 드론에 명중 | VR-02, 03 |
 | | `EnemyProjectile` | 이동, 방패나 플레이어에 명중. 일반 탄환과 대형 투사체가 함께 사용 | VR-04, 09 |
-| Enemies | `Drone` | 이동, 발사 예고, 발사, 파괴 | VR-03, 04 |
+| Enemy | `Drone` | 이동, 발사 예고, 발사, 파괴 | VR-03, 04 |
 | | `DroneDataSO` | 일반 드론 수치 보관: 이동 속도, 예고 시간, 발사 간격, 탄환 속도 · 유지 시간 | VR-03, 04 |
 | | `GripDrone` | 이동, 공격 충전, 잡힌 상태 | VR-09, 10 |
 | Game | `GameManager` | 시작, 승리, 패배 상태 관리 | VR-06, 13 |
