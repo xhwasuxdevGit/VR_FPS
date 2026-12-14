@@ -89,6 +89,8 @@ public class Shield : MonoBehaviour
     {
         if (_currentGauage <= 0f) return;
         SetOpen(true);
+        _leftContorollerImpulsePlayer.SendHapticImpulse(_shieldData.UseShiledHapticAmplitude,
+            _shieldData.UseShiledHapticDuration);
     }
 
     private void SetOpen(bool isOpen)

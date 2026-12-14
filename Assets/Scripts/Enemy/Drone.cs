@@ -1,3 +1,5 @@
+using System;
+using Random = UnityEngine.Random;
 using UnityEngine;
 
 public class Drone : MonoBehaviour
@@ -9,16 +11,20 @@ public class Drone : MonoBehaviour
         Fire
     }
     
-    [SerializeField] private Transform _waypointRoot;
     [SerializeField] private DroneDataSO _droneData;
     [SerializeField] private EnemyProjectile _projectilePrefab;
-    [SerializeField] private Collider _playerBody;
     [SerializeField] private Transform _firePoint;
     [SerializeField] private GameObject _fireWarning;
 
+    public event Action Destroyed;
+    
     private const int StartWaypointIndex = -1;
     
     private Rigidbody _rigidbody;
+    private Transform _waypointRoot;
+    private Collider _playerBody;
+    private float _fireInterval;
+    private bool _isDestroyed;
     private int _targetIndex = StartWaypointIndex;
     private DroneState _state;
     private float _stateEndTime;
@@ -63,7 +69,7 @@ public class Drone : MonoBehaviour
         switch (nextState)
         {
             case DroneState.Move:
-                _stateEndTime = Time.time + _droneData.FireInterval;
+                _stateEndTime = Time.time + _fireInterval;
                 break;
             case DroneState.Warning:
                 _stateEndTime = Time.time + _droneData.WarningDuration;
@@ -118,9 +124,21 @@ public class Drone : MonoBehaviour
         EnemyProjectile projectile = Instantiate(_projectilePrefab, _firePoint.position, _firePoint.rotation);
         projectile.Launch(_droneData.ProjectileSpeed, _droneData.ProjectileLifeTime);
     }
+
+    // Instantiate 직후 초기화 필요(start보다 먼저 호출)
+    public void Initialize(Transform waypointRoot, Collider playerBody, float fireInterval)
+    {
+        _waypointRoot = waypointRoot;
+        _playerBody = playerBody;
+        _fireInterval = fireInterval;
+    }
     
     public void TakeDamage()
     {
+        if (_isDestroyed) return;
+        
+        _isDestroyed = true;
+        Destroyed?.Invoke();
         Destroy(gameObject);
     }
     

@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerHPDataSO
   _maxHP: 5
   _damageHapticAmplitude: 1
-  _damageHapticDuration: 0.5
+  _damageHapticDuration: 0.75
