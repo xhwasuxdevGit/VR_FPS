@@ -3,6 +3,7 @@ using UnityEngine;
 public class EnemyProjectile : MonoBehaviour
 {
     private Rigidbody _rigidbody;
+    private int _damage;
 
     private void Awake()
     {
@@ -29,12 +30,13 @@ public class EnemyProjectile : MonoBehaviour
         }
         else if (target.TryGetComponent(out PlayerHP playerHP))
         {
-            playerHP.TakeDamage();
+            playerHP.TakeDamage(_damage);
         }
     }
 
-    public void Launch(float speed, float lifetime)
+    public void Launch(float speed, float lifetime, int damage)
     {
+        _damage = damage;
         _rigidbody.linearVelocity = transform.forward * speed;
         Destroy(gameObject, lifetime);
     }

@@ -122,7 +122,7 @@ public class Drone : MonoBehaviour
     {
         _firePoint.LookAt(_playerBody.bounds.center);
         EnemyProjectile projectile = Instantiate(_projectilePrefab, _firePoint.position, _firePoint.rotation);
-        projectile.Launch(_droneData.ProjectileSpeed, _droneData.ProjectileLifeTime);
+        projectile.Launch(_droneData.ProjectileSpeed, _droneData.ProjectileLifeTime, _droneData.ProjectileDamage);
     }
 
     // Instantiate 직후 초기화 필요(start보다 먼저 호출)

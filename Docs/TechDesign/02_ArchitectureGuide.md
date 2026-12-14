@@ -50,7 +50,7 @@ XR Origin (VR)
    └─ PlayerBody                 (VR-04) 피격 캡슐
       └─ Shield                  (VR-05) Shield 스크립트, 몸 전체를 감싸는 구 판정
 Game                             (VR-06부터) 게임 진행, 웨이브, 불렛타임
-Volumes                          (VR-06) 체력 비네트(HealthVolume), 피격 효과(HitVolume)
+Volumes                          (VR-06) 체력 비네트(HealthVolume), 피격 효과(HitVolume), 발광 번짐(BloomVolume, VR-09)
 Waypoints                        (VR-03)
 Panels                           (VR-13)
 Environment                      (VR-14) 바닥, 구조물
@@ -86,10 +86,10 @@ Directional Light
 | | `WeaponSwitcher` | 무기 전환 | VR-10 |
 | | `GripGun` | 잡기, 방패 충전 | VR-10 |
 | Projectiles | `Bullet` | 이동, 유지 시간 뒤 제거, 드론에 명중 | VR-02, 03 |
-| | `EnemyProjectile` | 이동, 방패나 플레이어에 명중. 일반 탄환과 대형 투사체가 함께 사용. 일반 드론의 탄환 프리팹은 `DroneProjectile` | VR-04, 09 |
+| | `EnemyProjectile` | 이동, 방패나 플레이어에 명중. 일반 탄환과 대형 투사체가 함께 사용. 일반 드론의 탄환 프리팹은 `DroneProjectile`, 대형 투사체 프리팹은 `ChargeEffect`. 피해량은 쏘는 쪽이 `Launch`로 넘겨줌 | VR-04, 09 |
 | Enemy | `Drone` | 이동, 발사 예고, 발사, 파괴 | VR-03, 04 |
-| | `DroneDataSO` | 일반 드론 수치 보관: 이동 속도, 예고 시간, 탄환 속도 · 유지 시간. 발사 간격은 웨이브마다 달라 `WaveManager`가 생성할 때 넘겨줌 | VR-03, 04, 07 |
-| | `GripDrone` | 이동, 공격 충전, 잡힌 상태 | VR-09, 10 |
+| | `DroneDataSO` | 일반 드론과 충전용 적의 수치 보관: 이동 속도, 예고 시간, 충전 시간, 탄환 속도 · 유지 시간 · 피해량. 에셋은 적마다 하나씩(`DroneData`, `ChargeDroneData`). 발사 간격은 웨이브마다 달라 `WaveManager`가 생성할 때 넘겨줌 | VR-03, 04, 07, 09 |
+| | `ChargeDrone` | 이동, 공격 충전, 잡힌 상태 | VR-09, 10 |
 | GameFlow | `GameManager` | 시작, 승리, 패배 상태 관리 | VR-06, 13 |
 | | `WaveManager` | 적 생성, 웨이브 진행 | VR-07 |
 | | `WaveDataSO` | 웨이브 수치 보관: 쉬는 시간, 웨이브 번호 표시 시간, 웨이브 목록(배열 순서 = 웨이브 순서). 웨이브 한 칸은 `[Serializable]` 클래스 `WaveInfo`(일반 드론 수, 동시 등장 수, 등장 시간차, 발사 간격) | VR-07 |
@@ -134,9 +134,9 @@ Directional Light
 HandGun ➔ Bullet ➔ Drone ➔ EnemyProjectile ➔ Shield, PlayerHP
 HandGun ➔ Shield (펼쳐져 있는지 확인)
 WeaponSwitcher ➔ HandGun, GripGun
-GripGun ➔ GripDrone, Shield
+GripGun ➔ ChargeDrone, Shield
 GameManager ➔ WaveManager, PlayerHP
-WaveManager ➔ Drone, GripDrone
+WaveManager ➔ Drone, ChargeDrone
 Shield, GripGun, BulletTime, InputModeSwitcher ➔ GameManager (상태 변경 이벤트 구독)
 UI ➔ PlayerHP, Shield, BulletTime, GameManager, WaveManager
 ```
@@ -154,7 +154,7 @@ UI ➔ PlayerHP, Shield, BulletTime, GameManager, WaveManager
 | 체력 변경 | `PlayerHP` | 비네트 ➔ 짙어짐 | VR-06 |
 | 체력 0 | `PlayerHP` | `GameManager` ➔ 패배 | VR-06 |
 | 드론 파괴 | `Drone` | `WaveManager` ➔ 남은 적 확인 | VR-07 |
-| 충전용 적 처치 | `GripDrone` | `WaveManager` ➔ 남은 적 확인 | VR-09 |
+| 충전용 적 처치 | `ChargeDrone` | `WaveManager` ➔ 남은 적 확인 | VR-10 |
 | 모든 웨이브 완료 | `WaveManager` | `GameManager` ➔ 승리 | VR-07 |
 | 쉬는 시간 시작 (다음 웨이브 번호) | `WaveManager` | `WaveText` ➔ "WAVE N" 표시 | VR-07 |
 | 발사 예고 시작 | `Drone` | 경고 UI ➔ 깜빡임 | VR-11 |
@@ -264,7 +264,7 @@ GameInput (연결) ➔ HandGun, GripGun, Shield, BulletTime, WeaponSwitcher (반
 | --- | --- | --- | --- |
 | PlayerBullet | 충돌 | - | - |
 | EnemyProjectile | - | 충돌 | 충돌 |
-| HeavyProjectile | - | 통과 | 충돌 |
+| ChargeProjectile | - | 통과 | 충돌 |
 | Enemy | 충돌 | - | - |
 
 - 충전용 적도 Enemy 레이어입니다. 총알은 충전용 적에 맞으면 제거되지만 피해는 없습니다 (VR-09).

@@ -4,12 +4,18 @@ using UnityEngine;
 public class DroneDataSO : ScriptableObject
 {
     [SerializeField] private float _moveSpeed;
+    
     [SerializeField] private float _warningDuration;
     [SerializeField] private float _projectileSpeed;
     [SerializeField] private float _projectileLifeTime;
+    [SerializeField] private int _projectileDamage;
+
+    [SerializeField] private float _chargeTime;
     
     public float MoveSpeed => _moveSpeed;
     public float WarningDuration => _warningDuration;
     public float ProjectileSpeed => _projectileSpeed;
     public float ProjectileLifeTime => _projectileLifeTime;
+    public float ChargeTime => _chargeTime;
+    public int ProjectileDamage => _projectileDamage;
 }

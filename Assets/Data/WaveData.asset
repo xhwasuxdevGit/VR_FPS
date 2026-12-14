@@ -16,10 +16,12 @@ MonoBehaviour:
   _textMarkTime: 3
   _waves:
   - _droneCount: 5
+    _chargeDroneCount: 1
     _firstSpawnCount: 2
     _spawnInterval: 2
     _droneFireInterval: 3
   - _droneCount: 7
+    _chargeDroneCount: 1
     _firstSpawnCount: 3
     _spawnInterval: 2
     _droneFireInterval: 3

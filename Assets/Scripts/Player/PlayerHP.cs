@@ -22,11 +22,12 @@ public class PlayerHP : MonoBehaviour
         CurrentHP = _hpData.MaxHP;
     }
 
-    public void TakeDamage()
+    public void TakeDamage(int damage)
     {
         if (CurrentHP <= 0) return;
         
-        CurrentHP--;
+        // HP가 음수로 내려가지 않게 방지
+        CurrentHP = Mathf.Max(0, CurrentHP - damage);
         HPChanged?.Invoke(CurrentHP);
         if (CurrentHP == 0)
         {

@@ -7,6 +7,7 @@ public class WaveManager : MonoBehaviour
 {
     [SerializeField] private WaveDataSO _waveData;
     [SerializeField] private Drone _dronePrefab;
+    [SerializeField] private ChargeDrone _chargeDronePrefab;
     [SerializeField] private Transform _waypointRoot;
     [SerializeField] private Collider _playerBody;
 
@@ -37,7 +38,8 @@ public class WaveManager : MonoBehaviour
 
     private IEnumerator RunWave(WaveInfo wave)
     {
-        _remainEnemyCount = wave.DroneCount;
+        _remainEnemyCount = wave.DroneCount + wave.ChargeDroneCount;
+        int remainChargeDroneCount = wave.ChargeDroneCount;
 
         // 초기 스폰 물량이 해당 웨이브 총 드론수보다 많게 생성하는 경우 방지
         int firstSpawnCount = Mathf.Min(wave.FirstSpawnCount, wave.DroneCount);
@@ -45,9 +47,20 @@ public class WaveManager : MonoBehaviour
         {
             SpawnDrone(wave.DroneFireInterval);
         }
+
+        if (remainChargeDroneCount > 0)
+        {
+            SpawnChargeDrone();
+            remainChargeDroneCount--;
+        }
         
         // 초기 스폰 완료후 생성 간격에 따라 1기씩 적 생성
         WaitForSeconds spawnWait = new WaitForSeconds(wave.SpawnInterval);
+        for (int i = 0; i < remainChargeDroneCount; i++)
+        {
+            yield return spawnWait;
+            SpawnChargeDrone();
+        }
         for (int i = firstSpawnCount; i < wave.DroneCount; i++)
         {
             yield return spawnWait;
@@ -66,6 +79,13 @@ public class WaveManager : MonoBehaviour
         // drone의 start보다 먼저 초기화 되어야 한다
         drone.Initialize(_waypointRoot, _playerBody, fireInterval);
         drone.Destroyed += DroneDestroyed;
+    }
+
+    private void SpawnChargeDrone()
+    {
+        Transform spawnPoint = _waypointRoot.GetChild(Random.Range(0, _waypointRoot.childCount));
+        ChargeDrone chargeDrone = Instantiate(_chargeDronePrefab, spawnPoint.position, Quaternion.identity);
+        chargeDrone.Initialize(_waypointRoot, _playerBody);
     }
 
     private void DroneDestroyed()
