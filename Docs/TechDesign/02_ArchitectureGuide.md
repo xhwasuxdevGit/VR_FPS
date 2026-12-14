@@ -14,7 +14,7 @@ Assets/
 │  ├─ Player/       권총, 그립건, 방패, 체력
 │  ├─ Enemy/        일반 드론, 충전용 적
 │  ├─ Projectiles/  총알, 적 탄환, 대형 투사체
-│  ├─ Game/         게임 진행, 웨이브, 불렛타임
+│  ├─ GameFlow/     게임 진행, 웨이브, 불렛타임
 │  └─ UI/           경고, 게이지, 패널
 ├─ Prefabs/       실행 중에 생성할 오브젝트
 ├─ Data/          수치 파일 (ScriptableObject)
@@ -62,6 +62,8 @@ Directional Light
 - 방패 판정은 왼손 위치와 관계없이 몸 전체를 막도록 `PlayerBody` 아래의 `Shield`에 둡니다. 탄환이 닿은 콜라이더에서 `Shield` 스크립트를 바로 찾을 수 있도록 스크립트와 콜라이더를 같은 오브젝트에 둡니다. 왼손의 `ShieldVisual`은 Inspector로 연결해 켜고 끕니다.
 - 방패를 접을 때는 `Shield` 오브젝트가 아니라 콜라이더만 끕니다. 오브젝트를 끄면 스크립트도 멈춰 입력과 게이지 처리가 끊깁니다.
 - 씬의 `Enemy_EyeDrone`, `Enemy_QuadShell`은 크기 확인용입니다. VR-03과 VR-09에서 프리팹으로 만든 뒤 씬에서 제거합니다.
+- 체력 비네트는 `HealthVolume`의 Weight를 1로 고정하고 Vignette의 Intensity를 바꿉니다. Weight를 바꾸면 Smoothness도 함께 섞여 1이 유지되지 않습니다. 스크립트에서는 `sharedProfile`이 아니라 `profile`로 읽어 원본 에셋을 바꾸지 않습니다 (VR-06).
+- 피격 붉은 효과는 `HitVolume`의 Weight를 1에서 0으로 줄여 사라지게 합니다. 프로필 값은 고정합니다 (VR-06).
 
 ## 3. 프리팹
 
@@ -88,11 +90,13 @@ Directional Light
 | Enemy | `Drone` | 이동, 발사 예고, 발사, 파괴 | VR-03, 04 |
 | | `DroneDataSO` | 일반 드론 수치 보관: 이동 속도, 예고 시간, 발사 간격, 탄환 속도 · 유지 시간 | VR-03, 04 |
 | | `GripDrone` | 이동, 공격 충전, 잡힌 상태 | VR-09, 10 |
-| Game | `GameManager` | 시작, 승리, 패배 상태 관리 | VR-06, 13 |
+| GameFlow | `GameManager` | 시작, 승리, 패배 상태 관리 | VR-06, 13 |
 | | `WaveManager` | 적 생성, 웨이브 진행 | VR-07 |
 | | `BulletTime` | 시간 배율, 지속 시간, 쿨타임 | VR-08 |
 | | `InputModeSwitcher` | 게임 상태에 따라 전투 입력과 패널 입력을 켜고 끔 | VR-13 |
-| UI | 비네트, 경고, 게이지, 패널 | 받은 상태를 표시만 함 | VR-06, 11 ~ 13 |
+| UI | `HPVignette` | 체력 단계 비네트, 1칸 박동, 피격 붉은 효과. 받은 상태를 표시만 함 | VR-06 |
+| | `HPVignetteDataSO` | 비네트 수치 보관: 칸별 세기, 박동 주기 · 최저값, 붉은 효과 사라지는 시간 | VR-06 |
+| | 경고, 게이지, 패널 | 받은 상태를 표시만 함 | VR-11 ~ 13 |
 
 **권총의 흐름 (VR-02)**
 
@@ -172,6 +176,7 @@ UI ➔ PlayerHP, Shield, BulletTime, GameManager
 | 일반 드론 | 이동 ➔ 발사 예고 ➔ 발사 ➔ 이동 |
 | 충전용 적 | 이동하며 충전, 잡힘, 던져짐 (자세한 전환은 VR-26) |
 | 불렛타임 | 사용 가능 ➔ 발동 중 ➔ 쿨타임 |
+| 체력 비네트 박동 | 꺼짐 ➔ (1칸) 진함 ↔ 옅음 ➔ (0칸) 꺼짐 |
 
 - **플레이어 전체를 묶는 상태는 만들지 않습니다.** 방패, 사격, 불렛타임이 동시에 가능해 조합마다 상태가 필요해집니다. 장비마다 자기 상태만 관리합니다.
 - 시작 패널을 만드는 VR-13 전까지는 Play하면 바로 "플레이 중"으로 시작합니다.
