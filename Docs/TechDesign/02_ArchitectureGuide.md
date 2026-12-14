@@ -1,7 +1,7 @@
 # 구현 설계 가이드
 
 - 작성일: 2026-12-11
-- 상태: 큰 구조, M1(권총), M2(일반 드론 · 방패 · 체력, 2026-12-13) 확정. M3는 규칙에 따른 상태 · 이벤트 · Layer · 시간 기준을 보탰고(2026-12-14), 수치 파일 구성 등 세부 구조는 해당 이슈(VR-07 ~ 10, 28)에서 정합니다. M4는 VR-27에서 보탭니다.
+- 상태: 큰 구조, M1(권총), M2(일반 드론 · 방패 · 체력, 2026-12-13) 확정. M3는 규칙에 따른 상태 · 이벤트 · Layer · 시간 기준을 보탰고(2026-12-14), 수치 파일 구성 등 세부 구조는 해당 이슈(VR-07 ~ 10, 28)에서 정합니다. M4(정보 표시 · 패널, 2026-12-15)는 표시 스크립트와 이벤트 연결을 보탰고, 재시작 방식은 VR-13에서 정합니다.
 - 이 문서는 **어떤 구조로 만드는지**와 그 이유를 정리합니다. 무엇을 만드는지는 `01_FunctionalSpec.md`, 규칙과 수치는 `GameDesign/`의 기획서를 봅니다.
 - 판단 기준: **나중에 이것을 바꾸면 몇 군데를 고쳐야 하는가?** 적을수록 좋습니다.
 
@@ -37,13 +37,15 @@ XR Interaction Manager
 XR Origin (VR)
 └─ Camera Offset
    ├─ Left Controller
-   │  └─ ShieldVisual            (VR-05) 외형만. Prefabs/Shield 사용, 게이지는 VR-12
+   │  ├─ ShieldVisual            (VR-05) 외형만. Prefabs/Shield 사용
+   │  └─ ShieldGauge             (VR-12) 손목 쪽 바 게이지
    ├─ Right Controller
    │  ├─ Weapon
    │  │  ├─ HandGun
    │  │  │  ├─ Muzzle            총알이 나오는 위치와 방향
    │  │  │  └─ Gun_Rifle         모델
    │  │  └─ GripGun              (기능은 VR-10)
+   │  ├─ HPText                  (VR-12) 체력 숫자
    │  └─ BulletTimeDisplay       (VR-08, P1)
    ├─ Main Camera
    │  └─ WarningCanvas           (VR-11)
@@ -53,11 +55,11 @@ Game                             (VR-06부터) 게임 진행, 웨이브, 불렛�
 Volumes                          (VR-06) 체력 비네트(HealthVolume), 피격 효과(HitVolume), 발광 번짐(BloomVolume, VR-09)
 Waypoints                        (VR-03)
 Panels                           (VR-13)
-Environment                      (VR-14) 바닥, 구조물
+Environment                      (VR-14) 바닥, 구조물. 배치는 GameDesign/05_InfoUIDesign.md 5장
 Directional Light
 ```
 
-- `BulletTimeDisplay`는 무기를 바꿔도 유지되도록 `Weapon` 밖에 둡니다.
+- `HPText`와 `BulletTimeDisplay`는 무기를 바꿔도 유지되도록 `Weapon` 밖에 둡니다.
 - `PlayerBody`는 고개를 숙여도 기울지 않도록 카메라의 자식으로 두지 않고 위치만 따라가게 합니다. `Position Constraint`(Source: Main Camera)를 쓰고, 캡슐은 콜라이더의 Center로 내립니다.
 - 방패 판정은 왼손 위치와 관계없이 몸 전체를 막도록 `PlayerBody` 아래의 `Shield`에 둡니다. 탄환이 닿은 콜라이더에서 `Shield` 스크립트를 바로 찾을 수 있도록 스크립트와 콜라이더를 같은 오브젝트에 둡니다. 왼손의 `ShieldVisual`은 Inspector로 연결해 켜고 끕니다.
 - 방패를 접을 때는 `Shield` 오브젝트가 아니라 콜라이더만 끕니다. 오브젝트를 끄면 스크립트도 멈춰 입력과 게이지 처리가 끊깁니다.
@@ -99,7 +101,10 @@ Directional Light
 | UI | `HPVignette` | 체력 단계 비네트, 1칸 박동, 피격 붉은 효과. 받은 상태를 표시만 함 | VR-06 |
 | | `HPVignetteDataSO` | 비네트 수치 보관: 칸별 세기, 박동 주기 · 최저값, 붉은 효과 사라지는 시간 | VR-06 |
 | | `WaveText` | "WAVE N"을 표시 시간 동안 켰다 끔. 받은 상태를 표시만 함. 항상 켜져 있는 `WaveCanvas`에 붙이고 자식 텍스트만 켜고 끔 | VR-07 |
-| | 경고, 게이지, 패널 | 받은 상태를 표시만 함 | VR-11 ~ 13 |
+| | `WarningUI` | 시야 판정, 경고 대상 관리, 좌 · 우 아이콘 깜빡임. `WaveManager`의 적 생성 이벤트로 받은 적의 이벤트를 구독 | VR-11 |
+| | `ShieldGauge` | 방패 게이지 바 길이 갱신. 받은 상태를 표시만 함 | VR-12 |
+| | `HPText` | 체력 숫자 갱신. 받은 상태를 표시만 함 | VR-12 |
+| | 패널 | 받은 상태를 표시만 함 | VR-13 |
 
 **권총의 흐름 (VR-02)**
 
@@ -141,6 +146,7 @@ GameManager ➔ WaveManager, PlayerHP
 WaveManager ➔ Drone, ChargeDrone
 Shield, GripGun, BulletTime, InputModeSwitcher ➔ GameManager (상태 변경 이벤트 구독)
 UI ➔ PlayerHP, Shield, BulletTime, GameManager, WaveManager
+WarningUI ➔ Drone, ChargeDrone (생성 이벤트로 받은 적 구독)
 ```
 
 - **명중은 공격하는 쪽이 알립니다.** 드론은 "맞았다"만 처리하므로, 던지기(VR-28)가 추가되어도 같은 메서드를 씁니다.
@@ -153,24 +159,24 @@ UI ➔ PlayerHP, Shield, BulletTime, GameManager, WaveManager
 
 | 일어난 일 | 알리는 쪽 | 받는 쪽 ➔ 하는 일 | 이슈 |
 | --- | --- | --- | --- |
-| 체력 변경 | `PlayerHP` | 비네트 ➔ 짙어짐 | VR-06 |
+| 체력 변경 | `PlayerHP` | 비네트 ➔ 짙어짐, `HPText` ➔ 숫자 갱신 | VR-06, 12 |
 | 체력 0 | `PlayerHP` | `GameManager` ➔ 패배 | VR-06 |
-| 드론 파괴 | `Drone` | `WaveManager` ➔ 남은 적 확인 | VR-07 |
-| 충전용 적 처치 | `ChargeDrone` | `WaveManager` ➔ 남은 적 확인 | VR-10 |
+| 적 생성 (생성된 적) | `WaveManager` | `WarningUI` ➔ 그 적의 이벤트 구독 | VR-11 |
+| 드론 파괴 | `Drone` | `WaveManager` ➔ 남은 적 확인, `WarningUI` ➔ 경고 대상에서 제거 | VR-07, 11 |
+| 충전용 적 처치 | `ChargeDrone` | `WaveManager` ➔ 남은 적 확인, `WarningUI` ➔ 경고 대상에서 제거 | VR-10, 11 |
 | 모든 웨이브 완료 | `WaveManager` | `GameManager` ➔ 승리 | VR-07 |
 | 쉬는 시간 시작 (다음 웨이브 번호) | `WaveManager` | `WaveText` ➔ "WAVE N" 표시 | VR-07 |
-| 발사 예고 시작 | `Drone` | 경고 UI ➔ 깜빡임 | VR-11 |
-| 방패 게이지 변경 | `Shield` | 왼손 게이지 ➔ 갱신 | VR-05, 12 |
+| 발사 예고 시작 | `Drone` | `WarningUI` ➔ 시야 밖이면 경고 대상으로 등록 | VR-11 |
+| 방패 게이지 변경 | `Shield` | `ShieldGauge` ➔ 갱신 | VR-05, 12 |
 | 불렛타임 상태 변경 (P1) | `BulletTime` | 오른손 표시 ➔ 갱신 | VR-08 |
 | 게임 상태 변경 | `GameManager` | 패널 ➔ 표시 전환, `InputModeSwitcher` ➔ 입력 전환 | VR-13 |
 | | | `BulletTime` ➔ 끄기, `Shield` ➔ 접기, `GripGun` ➔ 적 놓기 | VR-05, 08, 10, 13 |
 
 - **플레이 종료 시 정리는 각 장비가 스스로 합니다.** 정리할 것이 늘어도 `GameManager`를 고치지 않습니다. 받는 순서에 의존하는 처리는 넣지 않습니다.
 - `OnEnable`에서 구독하고 `OnDisable`에서 해제합니다.
-- 방패 게이지 변경은 남은 비율(0~1)을 알립니다. 표시 쪽은 처음 켜질 때 `Shield.GaugeRatio`로 현재 값을 읽고, 이후에는 이벤트로 받습니다 (VR-05).
+- 방패 게이지 변경은 남은 비율(0~1)을 알립니다. 표시 쪽은 처음 켜질 때 `Shield.GaugeRatio`로 현재 값을 읽고, 이후에는 이벤트로 받습니다 (VR-05). `HPText`도 처음 켜질 때 `PlayerHP.CurrentHP`를 읽습니다 (VR-12).
 - 듣는 쪽이 생길 때 이벤트를 만듭니다. VR-02의 권총에는 이벤트가 없습니다.
-
-미결정: 실행 중에 생성된 드론의 예고 이벤트를 경고 UI가 구독하는 방법 (VR-27)
+- **실행 중에 생성된 적의 이벤트는 `WaveManager`의 적 생성 이벤트로 받은 뒤 구독합니다.** 적이 파괴 · 처치되면 해제합니다. 프리팹에는 씬의 경고 UI를 연결할 수 없고, `WaveManager`가 UI를 알면 참조 방향(UI ➔ WaveManager)이 뒤집히기 때문입니다. `static event`는 씬을 다시 불러올 때 해제하지 않은 구독이 남을 수 있어 쓰지 않습니다 (VR-27).
 
 ## 7. 상태
 
