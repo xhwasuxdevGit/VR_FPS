@@ -13,6 +13,8 @@ public class DroneDataSO : ScriptableObject
     [SerializeField] private float _chargeTime;
     [SerializeField] private float _disappearTime;
     [SerializeField] private float _sinkSpeed;
+    [SerializeField] private float _throwSpeedStandard;
+    [SerializeField] private float _throwFlyingTime;
     
     public float MoveSpeed => _moveSpeed;
     public float WarningDuration => _warningDuration;
@@ -22,4 +24,6 @@ public class DroneDataSO : ScriptableObject
     public int ProjectileDamage => _projectileDamage;
     public float DisappearTime => _disappearTime;
     public float SinkSpeed => _sinkSpeed;
+    public float ThrowSpeedStandard => _throwSpeedStandard;
+    public float ThrowFlyingTime => _throwFlyingTime;
 }

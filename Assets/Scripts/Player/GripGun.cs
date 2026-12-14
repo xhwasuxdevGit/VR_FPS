@@ -28,7 +28,7 @@ public class GripGun : MonoBehaviour
     private void OnDisable()
     {
         UnbindEvents();
-        ReleaseDrone();
+        ReleaseDrone(false);
     }
 
     private void BindEvents()
@@ -43,11 +43,11 @@ public class GripGun : MonoBehaviour
         _nearFarInteractor.selectExited.RemoveListener(SelectExited);
     }
 
-    private void ReleaseDrone()
+    private void ReleaseDrone(bool canThrow)
     {
         if (_heldDrone == null) return;
         
-        _heldDrone.Release();
+        _heldDrone.Release(canThrow);
         _heldDrone = null;
     }
 
@@ -64,7 +64,7 @@ public class GripGun : MonoBehaviour
     {
         ChargeDrone drone = _heldDrone;
         _heldDrone = null;
-        drone.ChargeEnegry();
+        drone.ChargeEnegy();
         _shield.Charge(_gripGunData.ChargeAmount);
         _leftControllerImpulsePlayer.SendHapticImpulse(_gripGunData.AbsorbHapticAmplitude, _gripGunData.AbsorbHapticDuration);
     }
@@ -78,6 +78,6 @@ public class GripGun : MonoBehaviour
 
     private void SelectExited(SelectExitEventArgs args)
     {
-        ReleaseDrone();
+        ReleaseDrone(isActiveAndEnabled);
     }
 }

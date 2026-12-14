@@ -15,9 +15,9 @@ MonoBehaviour:
   _breakTime: 5
   _textMarkTime: 3
   _waves:
-  - _droneCount: 5
-    _chargeDroneCount: 0
-    _firstSpawnCount: 2
+  - _droneCount: 1
+    _chargeDroneCount: 2
+    _firstSpawnCount: 3
     _spawnInterval: 2
     _droneFireInterval: 3
   - _droneCount: 7

@@ -17,6 +17,8 @@ MonoBehaviour:
   _projectileSpeed: 4
   _projectileLifeTime: 4
   _projectileDamage: 2
-  _chargeTime: 5
+  _chargeTime: 10
   _disappearTime: 1
   _sinkSpeed: 1
+  _throwSpeedStandard: 1
+  _throwFlyingTime: 1.5

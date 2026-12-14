@@ -11,6 +11,8 @@ public class ChargeDrone : MonoBehaviour
         Fire,
         Grabbed,
         disappear,
+        Released,
+        Thrown,
     }
     
     [SerializeField] private DroneDataSO _droneData;
@@ -32,6 +34,8 @@ public class ChargeDrone : MonoBehaviour
     private float _chargeTimer;
     private XRGrabInteractable _grabInteractable;
     private Collider _collider;
+    private bool _isDestroyed;
+    private float _thrownEndTime;
 
     private void Awake()
     {
@@ -57,7 +61,12 @@ public class ChargeDrone : MonoBehaviour
     {
         UpdateState();
     }
-    
+
+    private void OnCollisionEnter(Collision collision)
+    {
+        HitEnemy(collision);
+    }
+
     private void ChooseNextWaypoint()
     {
         int previousIndex = _targetIndex;
@@ -107,6 +116,17 @@ public class ChargeDrone : MonoBehaviour
             case ChargeDroneState.disappear:
                 Sink();
                 break;
+            
+            case ChargeDroneState.Released:
+                JudgeRelease();
+                break;
+            
+            case ChargeDroneState.Thrown:
+                if (Time.time >= _thrownEndTime)
+                {
+                    Die();
+                }
+                break;
         }
     }
     
@@ -142,6 +162,64 @@ public class ChargeDrone : MonoBehaviour
         chargeProjectile.transform.LookAt(_playerBody.bounds.center);
         chargeProjectile.Launch(_droneData.ProjectileSpeed, _droneData.ProjectileLifeTime, _droneData.ProjectileDamage);
     }
+    
+    private void HitEnemy(Collision collision)
+    {
+        
+        if (_state != ChargeDroneState.Thrown) return;
+
+        GameObject other = collision.gameObject;
+
+        if (other.TryGetComponent(out Drone drone))
+        {
+            drone.TakeDamage();
+            Die();
+            return;
+        }
+
+        if (other.TryGetComponent(out ChargeDrone chargeDrone))
+        {
+            chargeDrone.TakeDamage();
+            Die();
+        }
+        
+    }
+    
+    private void Die()
+    {
+        if (_isDestroyed) return;
+        _isDestroyed = true;
+        Destroyed?.Invoke();
+        Destroy(gameObject);
+    }
+
+    private void StartThrow()
+    {
+        _state = ChargeDroneState.Thrown;
+        _grabInteractable.enabled = false;
+        _thrownEndTime = Time.time + _droneData.ThrowFlyingTime;
+    }
+
+    private void ResumeMove()
+    {
+        _rigidbody.linearVelocity = Vector3.zero;
+        _rigidbody.angularVelocity = Vector3.zero;
+        _rigidbody.isKinematic = true;
+        _state = ChargeDroneState.Move;
+    }
+    
+    private void JudgeRelease()
+    {
+        float releaseSpeed = _rigidbody.linearVelocity.magnitude;
+
+        if (releaseSpeed >= _droneData.ThrowSpeedStandard)
+        {
+            StartThrow();
+            return;
+        }
+
+        ResumeMove();
+    }
 
     public void Initialize(Transform waypointRoot, Collider playerBody)
     {
@@ -154,16 +232,31 @@ public class ChargeDrone : MonoBehaviour
         _state = ChargeDroneState.Grabbed;
     }
 
-    public void Release()
+    public void Release(bool canThrow)
     {
-        _state = ChargeDroneState.Move;
+        if (!canThrow)
+        {
+            _state = ChargeDroneState.Move;
+            return;
+        }
+        
+        _rigidbody.isKinematic = false;
+        _state = ChargeDroneState.Released;
+        
     }
     
-    public void ChargeEnegry()
+    public void ChargeEnegy()
     {
         _state = ChargeDroneState.disappear;
         _grabInteractable.enabled = false;
         Destroyed?.Invoke();
         Destroy(gameObject, _droneData.DisappearTime);
+    }
+
+    public void TakeDamage()
+    {
+        if (_state == ChargeDroneState.disappear) return;
+
+        Die();
     }
 }
