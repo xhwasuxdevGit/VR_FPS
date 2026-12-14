@@ -1,4 +1,7 @@
+using System;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Interactables;
+using Random = UnityEngine.Random;
 
 public class ChargeDrone : MonoBehaviour
 {
@@ -6,11 +9,16 @@ public class ChargeDrone : MonoBehaviour
     {
         Move,
         Fire,
+        Grabbed,
+        disappear,
     }
     
     [SerializeField] private DroneDataSO _droneData;
     [SerializeField] private Transform _chargeEffect;
     [SerializeField] private EnemyProjectile _chargeEffectPrefab;
+
+    public event Action Destroyed;
+    public Vector3 Center => _collider.bounds.center;
     
     // 첫 웨이포인트 선정도 랜덤으로 이루어지게 하기 위해
     private const int StartWaypointIndex = -1;
@@ -22,6 +30,8 @@ public class ChargeDrone : MonoBehaviour
     private Vector3 _chargeEffectMaxScale;
     private ChargeDroneState _state;
     private float _chargeTimer;
+    private XRGrabInteractable _grabInteractable;
+    private Collider _collider;
 
     private void Awake()
     {
@@ -31,6 +41,8 @@ public class ChargeDrone : MonoBehaviour
     private void CacheComponents()
     {
         _rigidbody = GetComponent<Rigidbody>();
+        _grabInteractable = GetComponent<XRGrabInteractable>();
+        _collider = GetComponent<Collider>();
         // 프리팹에서 맞춘 크기를 기억하여 충전 완료시 크기로 사용
         _chargeEffectMaxScale = _chargeEffect.localScale;
     }
@@ -88,6 +100,13 @@ public class ChargeDrone : MonoBehaviour
                 ResetCharge();
                 _state = ChargeDroneState.Move;
                 break;
+            
+            case ChargeDroneState.Grabbed:
+                break;
+            
+            case ChargeDroneState.disappear:
+                Sink();
+                break;
         }
     }
     
@@ -111,6 +130,12 @@ public class ChargeDrone : MonoBehaviour
         UpdateChargeEffect();
     }
 
+    private void Sink()
+    {
+        Vector3 nextPosition = _rigidbody.position + Vector3.down * (_droneData.SinkSpeed * Time.deltaTime);
+        _rigidbody.MovePosition(nextPosition);
+    }
+
     private void Fire()
     {
         EnemyProjectile chargeProjectile = Instantiate(_chargeEffectPrefab, _chargeEffect.position, Quaternion.identity);
@@ -122,5 +147,23 @@ public class ChargeDrone : MonoBehaviour
     {
         _waypointRoot = waypointRoot;
         _playerBody = playerBody;
+    }
+
+    public void Grab()
+    {
+        _state = ChargeDroneState.Grabbed;
+    }
+
+    public void Release()
+    {
+        _state = ChargeDroneState.Move;
+    }
+    
+    public void ChargeEnegry()
+    {
+        _state = ChargeDroneState.disappear;
+        _grabInteractable.enabled = false;
+        Destroyed?.Invoke();
+        Destroy(gameObject, _droneData.DisappearTime);
     }
 }

@@ -105,5 +105,11 @@ public class Shield : MonoBehaviour
         _leftContorollerImpulsePlayer.SendHapticImpulse(_shieldData.BlockHapticAmplitude,
             _shieldData.BlockHapticDuration);
     }
+
+    public void Charge(float amount)
+    {
+        _currentGauage = Mathf.Min(_shieldData.MaxGauage, _currentGauage + amount);
+        GaugeChanged?.Invoke(GauageRatio);
+    }
     
 }

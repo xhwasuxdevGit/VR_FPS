@@ -86,6 +86,7 @@ public class WaveManager : MonoBehaviour
         Transform spawnPoint = _waypointRoot.GetChild(Random.Range(0, _waypointRoot.childCount));
         ChargeDrone chargeDrone = Instantiate(_chargeDronePrefab, spawnPoint.position, Quaternion.identity);
         chargeDrone.Initialize(_waypointRoot, _playerBody);
+        chargeDrone.Destroyed += DroneDestroyed;
     }
 
     private void DroneDestroyed()
