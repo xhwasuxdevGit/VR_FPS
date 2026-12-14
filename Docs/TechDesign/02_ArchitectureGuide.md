@@ -44,7 +44,7 @@ XR Origin (VR)
    │  │  │  ├─ Muzzle            총알이 나오는 위치와 방향
    │  │  │  └─ Gun_Rifle         모델
    │  │  └─ GripGun              (기능은 VR-10)
-   │  └─ BulletTimeDisplay       (VR-12)
+   │  └─ BulletTimeDisplay       (VR-08, P1)
    ├─ Main Camera
    │  └─ WarningCanvas           (VR-11)
    └─ PlayerBody                 (VR-04) 피격 캡슐
@@ -89,12 +89,12 @@ Directional Light
 | Projectiles | `Bullet` | 이동, 유지 시간 뒤 제거, 드론에 명중 | VR-02, 03 |
 | | `EnemyProjectile` | 이동, 방패나 플레이어에 명중. 일반 탄환과 대형 투사체가 함께 사용. 일반 드론의 탄환 프리팹은 `DroneProjectile`, 대형 투사체 프리팹은 `ChargeEffect`. 피해량은 쏘는 쪽이 `Launch`로 넘겨줌 | VR-04, 09 |
 | Enemy | `Drone` | 이동, 발사 예고, 발사, 파괴 | VR-03, 04 |
-| | `DroneDataSO` | 일반 드론과 충전용 적의 수치 보관: 이동 속도, 예고 시간, 충전 시간, 탄환 속도 · 유지 시간 · 피해량, 흡수 후 사라지는 시간 · 내려가는 속도. 에셋은 적마다 하나씩(`DroneData`, `ChargeDroneData`). 발사 간격은 웨이브마다 달라 `WaveManager`가 생성할 때 넘겨줌 | VR-03, 04, 07, 09, 10 |
-| | `ChargeDrone` | 이동, 공격 충전, 잡힌 상태, 흡수(잡기 해제, 내려가며 사라짐, 처치 알림) | VR-09, 10 |
+| | `DroneDataSO` | 일반 드론과 충전용 적의 수치 보관: 이동 속도, 예고 시간, 충전 시간, 탄환 속도 · 유지 시간 · 피해량, 흡수 후 사라지는 시간 · 내려가는 속도, 던지기 기준 속도 · 던진 적 유지 시간. 에셋은 적마다 하나씩(`DroneData`, `ChargeDroneData`). 발사 간격은 웨이브마다 달라 `WaveManager`가 생성할 때 넘겨줌 | VR-03, 04, 07, 09, 10, 28 |
+| | `ChargeDrone` | 이동, 공격 충전, 잡힌 상태, 흡수(잡기 해제, 내려가며 사라짐, 처치 알림), 던져짐(놓기 판정, 접촉 피해, 유지 시간 뒤 제거) | VR-09, 10, 28 |
 | GameFlow | `GameManager` | 시작, 승리, 패배 상태 관리 | VR-06, 13 |
 | | `WaveManager` | 적 생성, 웨이브 진행 | VR-07 |
 | | `WaveDataSO` | 웨이브 수치 보관: 쉬는 시간, 웨이브 번호 표시 시간, 웨이브 목록(배열 순서 = 웨이브 순서). 웨이브 한 칸은 `[Serializable]` 클래스 `WaveInfo`(일반 드론 수, 동시 등장 수, 등장 시간차, 발사 간격) | VR-07 |
-| | `BulletTime` | 시간 배율, 지속 시간, 쿨타임 | VR-08 |
+| | `BulletTime` | 시간 배율, 지속 시간, 쿨타임 (P1) | VR-08 |
 | | `InputModeSwitcher` | 게임 상태에 따라 전투 입력과 패널 입력을 켜고 끔 | VR-13 |
 | UI | `HPVignette` | 체력 단계 비네트, 1칸 박동, 피격 붉은 효과. 받은 상태를 표시만 함 | VR-06 |
 | | `HPVignetteDataSO` | 비네트 수치 보관: 칸별 세기, 박동 주기 · 최저값, 붉은 효과 사라지는 시간 | VR-06 |
@@ -136,6 +136,7 @@ HandGun ➔ Bullet ➔ Drone ➔ EnemyProjectile ➔ Shield, PlayerHP
 HandGun ➔ Shield (펼쳐져 있는지 확인)
 WeaponSwitcher ➔ HandGun, GripGun
 GripGun ➔ ChargeDrone, Shield
+ChargeDrone ➔ Drone (던져서 명중)
 GameManager ➔ WaveManager, PlayerHP
 WaveManager ➔ Drone, ChargeDrone
 Shield, GripGun, BulletTime, InputModeSwitcher ➔ GameManager (상태 변경 이벤트 구독)
@@ -160,7 +161,7 @@ UI ➔ PlayerHP, Shield, BulletTime, GameManager, WaveManager
 | 쉬는 시간 시작 (다음 웨이브 번호) | `WaveManager` | `WaveText` ➔ "WAVE N" 표시 | VR-07 |
 | 발사 예고 시작 | `Drone` | 경고 UI ➔ 깜빡임 | VR-11 |
 | 방패 게이지 변경 | `Shield` | 왼손 게이지 ➔ 갱신 | VR-05, 12 |
-| 불렛타임 상태 변경 | `BulletTime` | 오른손 표시 ➔ 갱신 | VR-08, 12 |
+| 불렛타임 상태 변경 (P1) | `BulletTime` | 오른손 표시 ➔ 갱신 | VR-08 |
 | 게임 상태 변경 | `GameManager` | 패널 ➔ 표시 전환, `InputModeSwitcher` ➔ 입력 전환 | VR-13 |
 | | | `BulletTime` ➔ 끄기, `Shield` ➔ 접기, `GripGun` ➔ 적 놓기 | VR-05, 08, 10, 13 |
 
@@ -271,6 +272,7 @@ GameInput (연결) ➔ HandGun, GripGun, Shield, BulletTime, WeaponSwitcher (반
 
 - 충전용 적도 Enemy 레이어입니다. 총알은 충전용 적에 맞으면 제거되지만 피해는 없습니다 (VR-09).
 - Enemy끼리 충돌을 켭니다. 피해는 던져진 충전용 적이 닿았을 때만 코드로 처리합니다 (VR-28).
+- 던져진 충전용 적만 kinematic을 끄고 물리로 날아갑니다. 놓을 때 XRI가 kinematic으로 되돌린 직후(`selectExited`) 끄면 Throw On Detach의 속도가 들어갑니다. Collision Detection은 Discrete (VR-28 확인).
 - Enemy와 Shield · PlayerBody는 충돌하지 않게 둡니다. 끌어오는 충전용 적이 몸을 감싼 방패 판정에 막히지 않게 하기 위해서입니다 (VR-10 확인).
 - 잡기 대상은 Physics Layer와 별개인 Interaction Layer로 거릅니다. 충전용 적의 `XR Grab Interactable`과 그립건의 Near-Far Interactor만 `ChargeDrone` Interaction Layer를 씁니다 (VR-10).
 
