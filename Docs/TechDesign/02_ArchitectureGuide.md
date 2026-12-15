@@ -37,8 +37,8 @@ XR Interaction Manager
 XR Origin (VR)
 └─ Camera Offset
    ├─ Left Controller
-   │  ├─ ShieldVisual            (VR-05) 외형만. Prefabs/Shield 사용
-   │  └─ ShieldGauge             (VR-12) 손목 쪽 바 게이지
+   │  └─ ShieldVisual            (VR-05) 외형만. Prefabs/Shield 사용
+   │     └─ ShieldGauge          (VR-12) 방패 가장자리 바 게이지. 씬에서만 추가 (프리팹에 Apply하지 않음)
    ├─ Right Controller
    │  ├─ Weapon
    │  │  ├─ HandGun
@@ -61,7 +61,8 @@ Directional Light
 
 - `HPText`와 `BulletTimeDisplay`는 무기를 바꿔도 유지되도록 `Weapon` 밖에 둡니다.
 - `PlayerBody`는 고개를 숙여도 기울지 않도록 카메라의 자식으로 두지 않고 위치만 따라가게 합니다. `Position Constraint`(Source: Main Camera)를 쓰고, 캡슐은 콜라이더의 Center로 내립니다.
-- 방패 판정은 왼손 위치와 관계없이 몸 전체를 막도록 `PlayerBody` 아래의 `Shield`에 둡니다. 탄환이 닿은 콜라이더에서 `Shield` 스크립트를 바로 찾을 수 있도록 스크립트와 콜라이더를 같은 오브젝트에 둡니다. 왼손의 `ShieldVisual`은 Inspector로 연결해 켜고 끕니다.
+- 방패 판정은 왼손 위치와 관계없이 몸 전체를 막도록 `PlayerBody` 아래의 `Shield`에 둡니다. 탄환이 닿은 콜라이더에서 `Shield` 스크립트를 바로 찾을 수 있도록 스크립트와 콜라이더를 같은 오브젝트에 둡니다. 방패를 펼칠 때는 `ShieldVisual` 안의 `EnegyField`만 Inspector로 연결해 켜고 끕니다. `ShieldVisual` 루트와 `WallWindow_Straight`는 늘 켜져 있습니다.
+- `ShieldGauge`는 `ShieldVisual` 루트에 둡니다. `WallWindow_Straight` 아래에 두면 그 오브젝트의 Scale 0.1과 회전이 곱해집니다 (VR-12).
 - 방패를 접을 때는 `Shield` 오브젝트가 아니라 콜라이더만 끕니다. 오브젝트를 끄면 스크립트도 멈춰 입력과 게이지 처리가 끊깁니다.
 - 씬의 `Enemy_EyeDrone`, `Enemy_QuadShell`은 크기 확인용입니다. VR-03과 VR-09에서 프리팹으로 만든 뒤 씬에서 제거합니다.
 - 체력 비네트는 `HealthVolume`의 Weight를 1로 고정하고 Vignette의 Intensity를 바꿉니다. Weight를 바꾸면 Smoothness도 함께 섞여 1이 유지되지 않습니다. 스크립트에서는 `sharedProfile`이 아니라 `profile`로 읽어 원본 에셋을 바꾸지 않습니다 (VR-06).
