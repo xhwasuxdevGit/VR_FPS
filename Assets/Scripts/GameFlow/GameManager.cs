@@ -1,19 +1,17 @@
+using System;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour
 {
-    private enum GameState
-    {
-        OnPlay,
-        Clear,
-        Defeat
-    }
-    
     [SerializeField] private PlayerHP _playerHP;
     [SerializeField] private WaveManager _waveManager;
-
+    
+    public event Action<GameState> GameStateChanged;
+    
     private GameState _currentState;
-
+    private static bool _isRestarting;
+    
     private void OnEnable()
     {
         BindEvents();
@@ -21,7 +19,9 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
-        ChangeState(GameState.OnPlay);
+        bool isRestart = _isRestarting;
+        _isRestarting = false;
+        ChangeState(isRestart ? GameState.OnPlay : GameState.Ready);
     }
 
     private void OnDisable()
@@ -62,11 +62,33 @@ public class GameManager : MonoBehaviour
                 break;
         }
         
+        GameStateChanged?.Invoke(_currentState);
         Debug.Log($"[GameManager] 게임 상태: {_currentState}");
     }
 
     private void AllWavesCleared()
     {
         ChangeState(GameState.Clear);
+    }
+
+    public void StartGame()
+    {
+        if (_currentState != GameState.Ready) return;
+        ChangeState(GameState.OnPlay);
+    }
+
+    public void RestartGame()
+    {
+        _isRestarting = true;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
+
+    public void QuitGame()
+    {
+        #if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+        #else
+        Application.Quit();
+        #endif
     }
 }

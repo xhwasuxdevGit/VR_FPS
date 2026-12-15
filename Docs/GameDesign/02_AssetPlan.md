@@ -19,6 +19,7 @@
 | [Smoke Particles](https://kenney.nl/assets/smoke-particles) | 이펙트 | 70개 전체 |
 | [Sci-fi Sounds](https://kenney.nl/assets/sci-fi-sounds) | 효과음 | 70개 전체 |
 | [Digital Audio](https://kenney.nl/assets/digital-audio) | 효과음 | 60개 전체 |
+| [NEXON Football Gothic](http://levelup.nexon.com/font/index.aspx?page=4) | 패널 글꼴 | Bold 1종만 임포트 |
 
 - 개수는 2026-12-10에 배포 페이지에서 확인한 값입니다.
 - 제작자와 라이선스는 저장소 최상위의 `CREDITS.md`에서 관리합니다.
@@ -38,6 +39,7 @@
 | 이펙트 | 드론 파괴, 방어, 던지기 폭발 | Smoke Particles | 3 |
 | 효과음 | 비행음, 예고음, 적 발사음, 충전용 적 차지음, 폭발음, 권총 발사음, 방패 유지음, 방어음, 흡수음, 피격음 | Sci-fi Sounds, Digital Audio | 10 |
 | 배경음 | 플레이 중 배경음 | P1(VR-30)에서 선정 | 1 |
+| 글꼴 | 패널 문구 | NEXON Football Gothic | 1 |
 
 - 적이 나오는 정면 120°는 스카이박스로 비워 두고, 그 밖의 영역은 벽과 같은 구조물을 두어 공간감을 만듭니다. 세부 배치와 크기는 VR-14에서 조정합니다.
 - 구조물의 상한은 서로 다른 조각의 종류 수입니다. 같은 조각은 여러 번 배치할 수 있습니다.
@@ -67,6 +69,7 @@
 | 스카이박스 | `UnearthlyRed` | 머티리얼과 `UnearthlyRed4k.hdr`이 함께 있어야 함 |
 | 이펙트 | `Explosion`, `Flash`, `Black smoke` 폴더의 이미지 | 드론 파괴와 던지기 폭발은 `Explosion`, 방어는 `Flash`, 폭발 뒤 연기는 `Black smoke`. 크기와 시간은 VR-15에서 조정 |
 | 효과음 | 아래 표 참고 | `Assets/Imports/SFX/`. 음량과 Pitch는 VR-15에서 조정 |
+| 글꼴 | `NEXONFootballGothic-Bold.otf` | `Assets/Imports/Fonts/`. TMP Dynamic Font Asset으로 사용 |
 
 ### 효과음
 

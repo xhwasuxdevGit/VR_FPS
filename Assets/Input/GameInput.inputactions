@@ -69,6 +69,34 @@
                     "isPartOfComposite": false
                 }
             ]
+        },
+        {
+            "name": "Panel",
+            "id": "67a337c6-4f1c-425e-817a-9fe3e7483716",
+            "actions": [
+                {
+                    "name": "Press",
+                    "type": "Button",
+                    "id": "93886567-76cc-45dd-ae1a-3b6f2f74f2ca",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "bccdfd64-7f62-4510-aa35-1e82ddc19de0",
+                    "path": "<XRController>{RightHand}/primaryButton",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Press",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
         }
     ],
     "controlSchemes": []
