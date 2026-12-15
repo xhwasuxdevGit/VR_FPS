@@ -40,6 +40,7 @@ XR Origin (VR)
    │  └─ ShieldVisual            (VR-05) 외형만. Prefabs/Shield 사용
    │     └─ ShieldGauge          (VR-12) 방패 가장자리 바 게이지. 씬에서만 추가 (프리팹에 Apply하지 않음)
    ├─ Right Controller
+   │  ├─ PanelRayInteractor      (VR-13) 패널 전용 레이. 패널이 떠 있을 때만 켜짐
    │  ├─ Weapon
    │  │  ├─ HandGun
    │  │  │  ├─ Muzzle            총알이 나오는 위치와 방향
@@ -54,7 +55,7 @@ XR Origin (VR)
 Game                             (VR-06부터) 게임 진행, 웨이브, 불렛타임
 Volumes                          (VR-06) 체력 비네트(HealthVolume), 피격 효과(HitVolume), 발광 번짐(BloomVolume, VR-09)
 Waypoints                        (VR-03)
-Panels                           (VR-13)
+PanelCanvas                      (VR-13) PanelUI. 시작, 안내 1 · 2, 결과 패널
 Environment                      (VR-14) 바닥, 구조물. 배치는 GameDesign/05_InfoUIDesign.md 5장
 Directional Light
 ```
@@ -105,7 +106,7 @@ Directional Light
 | | `WarningUI` | 시야 판정, 경고 대상 관리, 좌 · 우 아이콘 깜빡임. `WaveManager`의 적 생성 이벤트로 받은 적의 이벤트를 구독 | VR-11 |
 | | `ShieldGauge` | 방패 게이지 바 길이 갱신. 받은 상태를 표시만 함 | VR-12 |
 | | `HPText` | 체력 숫자 갱신. 받은 상태를 표시만 함 | VR-12 |
-| | 패널 | 받은 상태를 표시만 함 | VR-13 |
+| | `PanelUI` | 게임 상태에 맞는 패널 표시, 버튼으로 패널 사이 이동 | VR-13 |
 
 **권총의 흐름 (VR-02)**
 
@@ -171,7 +172,7 @@ WarningUI ➔ Drone, ChargeDrone (생성 이벤트로 받은 적 구독)
 | 방패 게이지 변경 | `Shield` | `ShieldGauge` ➔ 갱신 | VR-05, 12 |
 | 불렛타임 상태 변경 (P1) | `BulletTime` | 오른손 표시 ➔ 갱신 | VR-08 |
 | 게임 상태 변경 | `GameManager` | 패널 ➔ 표시 전환, `InputModeSwitcher` ➔ 입력 전환 | VR-13 |
-| | | `BulletTime` ➔ 끄기, `Shield` ➔ 접기, `GripGun` ➔ 적 놓기 | VR-05, 08, 10, 13 |
+| | | `BulletTime` ➔ 끄기, `Shield` ➔ 접기, `GripGun` ➔ 적 놓기 | VR-05, 08, 10, 31 |
 
 - **플레이 종료 시 정리는 각 장비가 스스로 합니다.** 정리할 것이 늘어도 `GameManager`를 고치지 않습니다. 받는 순서에 의존하는 처리는 넣지 않습니다.
 - `OnEnable`에서 구독하고 `OnDisable`에서 해제합니다.
@@ -237,7 +238,7 @@ GameInput (연결) ➔ HandGun, GripGun, Shield, BulletTime, WeaponSwitcher (반
 | | `Shield` | 왼손 트리거 | VR-05 |
 | | `BulletTime` | 왼손 X | VR-08 |
 | | `SelectWeapon` | 오른손 스틱 | VR-10 |
-| `Panel` | `Confirm` | 오른손 A | VR-13 |
+| `Panel` | `Press` | 오른손 A | VR-13 |
 
 - **양손 추적과 진동은 `XRI Default Input Actions`를 그대로 씁니다.** 추적은 거의 바뀌지 않고 항상 켜져 있지만, 게임 조작은 이슈마다 늘고 상태에 따라 꺼지므로 파일을 나눕니다. 머리 추적은 Main Camera의 `Tracked Pose Driver`에 직접 저장되어 있습니다.
 - **두 입력 에셋은 `Assets/Input/`에서 함께 관리합니다.** `XRI Default Input Actions`는 Starter Assets 샘플에서 옮긴 것이며 내용은 수정하지 않습니다. 샘플을 다시 가져오면 같은 에셋이 하나 더 생길 수 있으므로, `Assets/Input/`의 것을 계속 쓰는지 확인합니다.

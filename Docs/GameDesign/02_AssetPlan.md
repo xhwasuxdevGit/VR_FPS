@@ -69,7 +69,7 @@
 | 스카이박스 | `UnearthlyRed` | 머티리얼과 `UnearthlyRed4k.hdr`이 함께 있어야 함 |
 | 이펙트 | `Explosion`, `Flash`, `Black smoke` 폴더의 이미지 | 드론 파괴와 던지기 폭발은 `Explosion`, 방어는 `Flash`, 폭발 뒤 연기는 `Black smoke`. 크기와 시간은 VR-15에서 조정 |
 | 효과음 | 아래 표 참고 | `Assets/Imports/SFX/`. 음량과 Pitch는 VR-15에서 조정 |
-| 글꼴 | `NEXONFootballGothic-Bold.otf` | `Assets/Imports/Fonts/`. TMP Dynamic Font Asset으로 사용 |
+| 글꼴 | `NEXONFootballGothic-Bold.otf` | `Assets/Imports/Fonts/`. TMP Dynamic Font Asset(Atlas 1024, Multi Atlas)으로 사용. `Assets/Imports/`는 커밋하지 않으므로, 다른 PC에서는 Font Asset을 다시 만들어 패널 텍스트에 연결 |
 
 ### 효과음
 
