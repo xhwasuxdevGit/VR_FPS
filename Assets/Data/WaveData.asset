@@ -15,23 +15,23 @@ MonoBehaviour:
   _breakTime: 5
   _textMarkTime: 3
   _waves:
-  - _droneCount: 1
-    _chargeDroneCount: 2
+  - _droneCount: 5
+    _chargeDroneCount: 1
     _firstSpawnCount: 3
-    _spawnInterval: 2
-    _droneFireInterval: 3
+    _spawnInterval: 3
+    _droneFireInterval: 4
   - _droneCount: 7
     _chargeDroneCount: 1
     _firstSpawnCount: 3
-    _spawnInterval: 2
-    _droneFireInterval: 3
+    _spawnInterval: 3
+    _droneFireInterval: 4
   - _droneCount: 9
     _chargeDroneCount: 1
     _firstSpawnCount: 4
-    _spawnInterval: 1
-    _droneFireInterval: 2.5
+    _spawnInterval: 4
+    _droneFireInterval: 3.5
   - _droneCount: 10
     _chargeDroneCount: 2
     _firstSpawnCount: 4
-    _spawnInterval: 1
-    _droneFireInterval: 2
+    _spawnInterval: 4
+    _droneFireInterval: 3.5

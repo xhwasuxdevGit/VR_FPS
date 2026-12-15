@@ -12,9 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c330fef44a42e1646845c61218c56b74, type: 3}
   m_Name: DroneData
   m_EditorClassIdentifier: Assembly-CSharp::DroneDataSO
-  _moveSpeed: 2
+  _moveSpeed: 1.5
   _warningDuration: 1
   _projectileSpeed: 5
   _projectileLifeTime: 3
   _projectileDamage: 1
   _chargeTime: 0
+  _disappearTime: 0
+  _sinkSpeed: 0
+  _throwSpeedStandard: 0
+  _throwFlyingTime: 0
