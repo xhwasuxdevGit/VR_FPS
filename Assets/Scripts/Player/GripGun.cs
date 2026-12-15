@@ -64,7 +64,7 @@ public class GripGun : MonoBehaviour
     {
         ChargeDrone drone = _heldDrone;
         _heldDrone = null;
-        drone.ChargeEnegy();
+        drone.ChargeEnergy();
         _shield.Charge(_gripGunData.ChargeAmount);
         _leftControllerImpulsePlayer.SendHapticImpulse(_gripGunData.AbsorbHapticAmplitude, _gripGunData.AbsorbHapticDuration);
     }

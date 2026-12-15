@@ -19,7 +19,8 @@ public class ChargeDrone : MonoBehaviour
     [SerializeField] private Transform _chargeEffect;
     [SerializeField] private EnemyProjectile _chargeEffectPrefab;
 
-    public event Action Destroyed;
+    public event Action<ChargeDrone> Destroyed;
+    public bool IsWarning => _state == ChargeDroneState.Move || _state == ChargeDroneState.Fire;
     public Vector3 Center => _collider.bounds.center;
     
     // 첫 웨이포인트 선정도 랜덤으로 이루어지게 하기 위해
@@ -189,7 +190,7 @@ public class ChargeDrone : MonoBehaviour
     {
         if (_isDestroyed) return;
         _isDestroyed = true;
-        Destroyed?.Invoke();
+        Destroyed?.Invoke(this);
         Destroy(gameObject);
     }
 
@@ -245,11 +246,11 @@ public class ChargeDrone : MonoBehaviour
         
     }
     
-    public void ChargeEnegy()
+    public void ChargeEnergy()
     {
         _state = ChargeDroneState.disappear;
         _grabInteractable.enabled = false;
-        Destroyed?.Invoke();
+        Destroyed?.Invoke(this);
         Destroy(gameObject, _droneData.DisappearTime);
     }
 

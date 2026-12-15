@@ -16,7 +16,8 @@ public class Drone : MonoBehaviour
     [SerializeField] private Transform _firePoint;
     [SerializeField] private GameObject _fireWarning;
 
-    public event Action Destroyed;
+    public event Action<Drone> WarningStarted;
+    public event Action<Drone> Destroyed;
     
     private const int StartWaypointIndex = -1;
     
@@ -73,6 +74,7 @@ public class Drone : MonoBehaviour
                 break;
             case DroneState.Warning:
                 _stateEndTime = Time.time + _droneData.WarningDuration;
+                WarningStarted?.Invoke(this);
                 break;
         }
     }
@@ -138,7 +140,7 @@ public class Drone : MonoBehaviour
         if (_isDestroyed) return;
         
         _isDestroyed = true;
-        Destroyed?.Invoke();
+        Destroyed?.Invoke(this);
         Destroy(gameObject);
     }
     

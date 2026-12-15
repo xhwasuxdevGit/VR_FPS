@@ -14,6 +14,8 @@ public class WaveManager : MonoBehaviour
     private int _remainEnemyCount;
     public event Action AllWavesCleared;
     public event Action<int> BreakTimeStart;
+    public event Action<Drone> DroneSpawned;
+    public event Action<ChargeDrone> ChargeDroneSpawned;
 
     public void StartWaves()
     {
@@ -79,6 +81,7 @@ public class WaveManager : MonoBehaviour
         // drone의 start보다 먼저 초기화 되어야 한다
         drone.Initialize(_waypointRoot, _playerBody, fireInterval);
         drone.Destroyed += DroneDestroyed;
+        DroneSpawned?.Invoke(drone);
     }
 
     private void SpawnChargeDrone()
@@ -86,10 +89,16 @@ public class WaveManager : MonoBehaviour
         Transform spawnPoint = _waypointRoot.GetChild(Random.Range(0, _waypointRoot.childCount));
         ChargeDrone chargeDrone = Instantiate(_chargeDronePrefab, spawnPoint.position, Quaternion.identity);
         chargeDrone.Initialize(_waypointRoot, _playerBody);
-        chargeDrone.Destroyed += DroneDestroyed;
+        chargeDrone.Destroyed += ChargeDroneDestroyed;
+        ChargeDroneSpawned?.Invoke(chargeDrone);
     }
 
-    private void DroneDestroyed()
+    private void DroneDestroyed(Drone drone)
+    {
+        _remainEnemyCount--;
+    }
+
+    private void ChargeDroneDestroyed(ChargeDrone chargeDrone)
     {
         _remainEnemyCount--;
     }
